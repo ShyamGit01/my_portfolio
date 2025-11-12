@@ -1,16 +1,16 @@
 import React from 'react'
 
-const Navbar = () => {
+const Navbar = ({ active, onNavigate }) => {
+
   return (
-   <nav className='absolute inset-y-0 left-0 w-16 bg-amber-950'>
-        <div className='text-white font-semibold'>Shyam</div>
-        <div className='flex gap-4'>
-            <a href="#" className='text-white hover:text-gray-300'>About</a>
-            <a href="#" className='text-white hover:text-gray-300'>Projects</a>
-            <a href="#" className='text-white hover:text-gray-300'>Contact</a>
-        </div>
-    
-   </nav>
+ <header style={{position: 'sticky', top:0, background: 'white'}}>
+  <nav style={{display: 'flex', gap: 12, padding: 12  }}>
+     <button onClick={onNavigate.home} aria-current={active === 'home' ? 'true': 'false'}>Home</button>
+     <button onClick={onNavigate.experience} aria-current={active === 'experience' ? 'true': 'false'}>Experience</button>
+     <button onClick={onNavigate.projects} aria-current={active === 'projects' ? 'true': 'false'}>Projects</button>
+     <button onClick={onNavigate.contact} aria-current={active === 'contact' ? 'true': 'false'}>Contact</button>
+     </nav>
+ </header>
   )
 }
 
