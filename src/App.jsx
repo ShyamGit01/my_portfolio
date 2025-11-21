@@ -19,23 +19,23 @@ const App = () => {
       { id: 'experience', label: 'Experience', ref: experienceRef, Component: Experience },
       { id: 'skills', label: 'Skills', ref: skillsRef, Component: Skills },
       { id: 'projects', label: 'Projects', ref: projectsRef, Component: Projects },
-      { id: 'contact', label: 'Contact', ref: contactRef, Component: Contact },
+      { id: 'contact', label: 'Contact', ref: contactRef, Component: Contact, className: 'app-section--contact' },
     ],
     [aboutRef, experienceRef, skillsRef, projectsRef, contactRef],
   );
 
   const [activeSection, setActiveSection] = useState(sections[0]?.id ?? 'about');
+  const [navOpen, setNavOpen] = useState(false);
   const [theme, setTheme] = useState(() => {
-    if (typeof window === 'undefined') return 'system';
-    const stored = localStorage.getItem('portfolio-theme') ?? 'system';
-    const root = document.documentElement;
+    if (typeof window === 'undefined') return 'dark';
+    const stored = localStorage.getItem('portfolio-theme') ?? 'dark';
     const resolved =
       stored === 'system'
         ? window.matchMedia('(prefers-color-scheme: dark)').matches
           ? 'dark'
           : 'light'
         : stored;
-    root.dataset.theme = resolved;
+    document.documentElement.dataset.theme = resolved;
     return stored;
   });
 
@@ -71,6 +71,27 @@ const App = () => {
 
     return () => observer.disconnect();
   }, [sections]);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 960px)');
+    const handleChange = (event) => {
+      if (!event.matches) {
+        setNavOpen(false);
+      }
+    };
+    media.addEventListener('change', handleChange);
+    return () => media.removeEventListener('change', handleChange);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setNavOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const handlePointerMove = (event) => {
@@ -116,6 +137,7 @@ const App = () => {
     const target = sections.find((section) => section.id === id)?.ref.current;
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setNavOpen(false);
     }
   };
 
@@ -123,7 +145,7 @@ const App = () => {
     <div className="app-shell">
       <aside className="app-sidebar">
         <div className="theme-toggle" role="group" aria-label="Theme toggle">
-          {['light', 'dark', 'system'].map((mode) => (
+          {['light', 'dark'].map((mode) => (
             <button
               key={mode}
               type="button"
@@ -138,6 +160,17 @@ const App = () => {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          className={navOpen ? 'sidebar-burger sidebar-burger--open' : 'sidebar-burger'}
+          aria-expanded={navOpen}
+          aria-controls="sidebar-navigation"
+          onClick={() => setNavOpen((prev) => !prev)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
         <div className="sidebar-heading">
           <div className="sidebar-headline">
             <h1>Shyama Sundar Swain</h1>
@@ -167,7 +200,11 @@ const App = () => {
             </a>
           </div>
         </div>
-        <nav className="sidebar-nav" aria-label="Section navigation">
+        <nav
+          className={`sidebar-nav${navOpen ? ' sidebar-nav--open' : ''}`}
+          aria-label="Section navigation"
+          id="sidebar-navigation"
+        >
           {sections.map((section) => (
             <button
               key={section.id}
@@ -187,7 +224,7 @@ const App = () => {
             key={section.id}
             id={section.id}
             ref={section.ref}
-            className="app-section"
+            className={`app-section${section.className ? ` ${section.className}` : ''}`}
             data-index={index}
           >
             <section.Component />

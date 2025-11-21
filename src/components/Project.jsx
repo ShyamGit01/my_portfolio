@@ -21,7 +21,12 @@ const Projects = () => (
           <p className="project-card__description">{project.description}</p>
           <div className="project-card__links">
             {project.links.map((link) => (
-              <a key={link.label} href={link.href}>
+              <a
+                key={link.label}
+                href={link.href}
+                target={link.href.startsWith('http') ? '_blank' : '_self'}
+                rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
+              >
                 {link.label}
               </a>
             ))}
